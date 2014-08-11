@@ -21,7 +21,9 @@ Details of installation (e.g. via pip).
 
 
 <h3>Data processing overview</h3>
-We are using a combination of published methods to extract meaningful health information from accelerometer data. For more information, please refer to our wiki.
+We are using a combination of published methods to extract meaningful health information from accelerometer data.
+
+![Accelerometer data processing overview](http://users.fmrib.ox.ac.uk/~adoherty/accProcessingOverview.png)
 
 
 <h6>Licence</h6>
