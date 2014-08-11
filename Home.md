@@ -2,7 +2,7 @@ We are developing a software tool to extract meaningful health information from 
 
 
 <h3>Background</h3>
-[Please click here for further information on the importance of physical activity, why accelerometers may be helpful to measure it, and the challenges in doing so](background)
+For further information on the importance of physical activity, why accelerometers may be helpful to measure it, and the challenges in doing so, [please click here](background)
 
 
 <h3>Usage</h3>
@@ -32,4 +32,3 @@ We are using a combination of published methods to extract meaningful health inf
 
 <h6>Licence</h6>
 This project is released under a BSD Licence (see LICENCE)
-
