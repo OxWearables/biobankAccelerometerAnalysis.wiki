@@ -16,7 +16,7 @@ Dan/Nils to enter some text
 
 <br>
 <h5>Auto calibration</h5>
-Dan/Nils/Vincent to enter some text
+Nils/Dan to enter some text ... highlight old+new clipped values
 
 <br><br>
 <h4>Vector Magnitude Processing</h4>
