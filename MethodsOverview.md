@@ -20,7 +20,7 @@ One can either compute the sum or average of the vector magnitude of all include
 
 <h5>Convert x/y/z axes to vector magnitude</h5>
 Most studies extract the Euclidean norm (vector magnitude) of the x/y/z axes values minus 1g [1](http://aje.oxfordjournals.org/content/early/2014/02/04/aje.kwt330.abstract.html),[2](http://www.ncbi.nlm.nih.gov/pubmed/21088628). However subtle differences exist, where some studies truncate negative values to zero[1](http://aje.oxfordjournals.org/content/early/2014/02/04/aje.kwt330.abstract.html), while others consider all negative and positive accelerations by using the absolute value[2](http://www.ncbi.nlm.nih.gov/pubmed/21088628).
-<br>
+<br><br><br>
 <h5>Filter signal</h5>
 Some studies use the raw data in its original form[2](http://www.ncbi.nlm.nih.gov/pubmed/21088628), while others apply band-pass filters such as fourth order Butterworth filters with a 15 Hz cut-off[1](http://aje.oxfordjournals.org/content/early/2014/02/04/aje.kwt330.abstract.html),[3](http://www.ncbi.nlm.nih.gov/pubmed/23604069).
 
