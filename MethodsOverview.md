@@ -30,6 +30,12 @@ Other approaches in literature have computed the sum vector magnitude across all
 <h5>Convert x/y/z axes to vector magnitude</h5>
 We extract the absolute value of the Euclidean norm (vector magnitude) of the x/y/z axes values minus 1g [2](http://www.ncbi.nlm.nih.gov/pubmed/21088628).
 
+'''java
+private static double getVectorMagnitude(double x, double y, double z) {
+    return Math.sqrt(x*x + y*y + z*z)-1;
+}
+'''
+
 Other approaches in literature have truncated negative values (of the x/y/z axes values minus 1g) to zero [1](http://aje.oxfordjournals.org/content/early/2014/02/04/aje.kwt330.abstract.html). <b>Such an approach ignores x% of useable data.</b>
 
 <br>
