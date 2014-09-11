@@ -30,17 +30,7 @@ We are using a combination of published methods to extract meaningful health inf
 
 ![Accelerometer data processing overview](http://users.fmrib.ox.ac.uk/~adoherty/accProcessingOverview.png)
 
-<h3>Matlab implementation for reading, interpolating and calibrating CWA files</h3>
-In the folder matlab you can find code for the first step in the processing pipeline (first box in image above). Most parameters are hard-coded at the moment for improved speed. On a typical cwa file this script should run within around 100 seconds, although that may depend on the speed of your machine. You can either run the code from the matlab shell or invoke MATLAB from the command line (e.g. in linux, mac os x). 
 
-In MATLAB, change to the matlab directory of this repository and run:
-```
-D = readInterpolateCalibrate('/path/to/CWA-DATA.CWA','/path/to/output.wav');
-```
-From the command line you can do the same (change the paths according to your MATLAB installation):
-```
-/Applications/MATLAB_R2014a.app/bin/matlab -nosplash -nodisplay -r "readInterpolateCalibrate('/path/to/CWA-DATA.CWA','/path/to/output.wav');exit;"
-```
 Both of these commands will write an output file in .wav format that contains the calibrated accelerometer readings (you can also use .flac for compression). The first three track correspond to X,Y,Z scaled between -8 and 8 [g]. Invalid entries are zero across all tracks. The fourth track contains the temperature readings (positive entries between 0 and 100) and light readings (negative entries between 0 and 1000). The position along the track indicates when these were sampled.
 
 
