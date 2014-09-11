@@ -7,6 +7,10 @@ python ActivitySummaryFromEpochs.py p001.cwa
 ```
 
 Options include:
+Specifying matlab path
+'''
+python ActivitySummaryFromEpochs.py p001.cwa matlab:/usr/local/matlab/R2014a/bin/matlab
+'''
  - Folder to write epoch summaries
  - Folder to write nonWear summaries
  - Filtering on/off
