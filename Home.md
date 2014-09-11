@@ -43,11 +43,7 @@ From the command line you can do the same (change the paths according to your MA
 ```
 Both of these commands will write an output file in .wav format that contains the calibrated accelerometer readings (you can also use .flac for compression). The first three track correspond to X,Y,Z scaled between -8 and 8 [g]. Invalid entries are zero across all tracks. The fourth track contains the temperature readings (positive entries between 0 and 100) and light readings (negative entries between 0 and 1000). The position along the track indicates when these were sampled.
 
-Reading in the cwa-files relies on some compiled c-code. There are some binaries included which should do the trick. If not, you can compile these yourself. In matlab, just change to 'matlab/lib/AX3_readFile_v0.1' and run these commands (requires a suitable build-environment, e.g. gcc):
-```
-mex parseDate.c; mex parseValueBlock.c;
-```
-If this does not work for you the code can be changed to use native matlab code, which works fine but is significantly slower. In calls to AX3_readFile (in readInterpolateCalibrate.m) simply change the 'useC' flag from '1' to '0'.
+
 
 Why should you calibrate your data? Check the example plot in the repository: calibrationExample.png
 
