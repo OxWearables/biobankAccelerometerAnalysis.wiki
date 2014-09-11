@@ -6,7 +6,7 @@ For further information on the importance of physical activity, why acceleromete
 
 
 <h3>Usage</h3>
-To extract a summary of movement (average sample vector magnitude) and (non)wear time from raw GENEActiv/Axivity .bin/.CWA accelerometer files:
+To extract a summary of movement (average sample vector magnitude) and (non)wear time from raw Axivity .cwa accelerometer files:
 
 ```
 python ActivitySummaryFromEpochs.py [input_file.CWA] [options]
