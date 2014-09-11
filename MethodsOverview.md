@@ -5,6 +5,7 @@ Interpreted levels of physical activity can vary, as many approaches can be take
 
 <br><br>
 <h4>Data Preparation</h4>
+This stage of the process accepts a raw accelerometer file, interpolates it to the intended sample frequency (100Hz in the case of UK Biobank), performs automated calibration of the x/y/z axes, and writes a new cleaned output file in .wav format. The first three wav channels correspond to x/y/z scaled between -8 and 8 [g]. Invalid entries are zero across all three channels. The fourth channel contains the temperature readings (positive entries between 0 and 100) and light readings (negative entries between 0 and 1000). The position along the channel indicates when these were sampled.
 
 <br>
 <h5>Interpolate axes sampling to 100Hz</h5>
@@ -17,18 +18,25 @@ Dan/Nils to enter some text
 <br>
 <h5>Auto calibration</h5>
 Nils/Dan to enter some text ... highlight old+new clipped values
+Why should you calibrate your data? Check the example plot in the repository: calibrationExample.png
 
 <br><br>
 <h4>Vector Magnitude Processing</h4>
-One can either compute the sum or average of the vector magnitude of all included acceleration readings to construct an overall motion score as a proxy of physical activity [1](http://aje.oxfordjournals.org/content/early/2014/02/04/aje.kwt330.abstract.html), [7](http://www.ncbi.nlm.nih.gov/pubmed/18091006). As this measure is continuous, and requires no threshold selections, it may be the most appropriate covariate measure of physical activity in UK Biobank.
+We compute the average sample vector magnitude of all included acceleration readings to construct an overall motion score as a proxy of physical activity [1](http://aje.oxfordjournals.org/content/early/2014/02/04/aje.kwt330.abstract.html). As this measure is continuous, and requires no threshold selections, it may be the most appropriate covariate measure of physical activity in UK Biobank.
+
+Other approaches in literature have computed the sum vector magnitude across all samples in an epoch [7](http://www.ncbi.nlm.nih.gov/pubmed/18091006). Such an approach is dependant on the sample rate though, as a dataset sampled at 100Hz wold have a sum vector magnitude value twice that sampled at 50Hz.
 
 <br>
 <h5>Convert x/y/z axes to vector magnitude</h5>
-Most studies extract the Euclidean norm (vector magnitude) of the x/y/z axes values minus 1g [1](http://aje.oxfordjournals.org/content/early/2014/02/04/aje.kwt330.abstract.html), [2](http://www.ncbi.nlm.nih.gov/pubmed/21088628). However subtle differences exist, where some studies truncate negative values to zero [1](http://aje.oxfordjournals.org/content/early/2014/02/04/aje.kwt330.abstract.html), while others consider all negative and positive accelerations by using the absolute value [2](http://www.ncbi.nlm.nih.gov/pubmed/21088628).
+We extract the absolute value of the Euclidean norm (vector magnitude) of the x/y/z axes values minus 1g [2](http://www.ncbi.nlm.nih.gov/pubmed/21088628).
+
+Other approaches in literature have truncated negative values (of the x/y/z axes values minus 1g) to zero [1](http://aje.oxfordjournals.org/content/early/2014/02/04/aje.kwt330.abstract.html). <b>Such an approach ignores x% of useable data.</b>
 
 <br>
 <h5>Filter signal</h5>
-Some studies use the raw data in its original form [2](http://www.ncbi.nlm.nih.gov/pubmed/21088628), while others apply band-pass filters such as fourth order Butterworth filters with a 15 Hz cut-off [1](http://aje.oxfordjournals.org/content/early/2014/02/04/aje.kwt330.abstract.html), [3](http://www.ncbi.nlm.nih.gov/pubmed/23604069).
+We apply a fourth order Butterworth filter with a 15 Hz cut-off [1](http://aje.oxfordjournals.org/content/early/2014/02/04/aje.kwt330.abstract.html), [3](http://www.ncbi.nlm.nih.gov/pubmed/23604069).
+
+Other approaches in literature do not apply filtering, and instead use the raw data in its original form [2](http://www.ncbi.nlm.nih.gov/pubmed/21088628).
 
 <br><br>
 <h4>Physical Activity Analysis</h4>
