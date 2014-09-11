@@ -42,6 +42,15 @@ Other approaches in literature have truncated negative values (of the x/y/z axes
 <h5>Filter signal</h5>
 We apply a fourth order Butterworth filter with a 15 Hz cut-off [1](http://aje.oxfordjournals.org/content/early/2014/02/04/aje.kwt330.abstract.html), [3](http://www.ncbi.nlm.nih.gov/pubmed/23604069).
 
+```java
+BandpassFilter filter = new BandpassFilter(0.50, 15, 100);
+...
+epochSvmVals.add(getVectorMagnitude(x,y,z));
+...
+filter.filter(epochSvmVals);
+}
+```
+
 Other approaches in literature do not apply filtering, and instead use the raw data in its original form [2](http://www.ncbi.nlm.nih.gov/pubmed/21088628).
 
 <br><br>
