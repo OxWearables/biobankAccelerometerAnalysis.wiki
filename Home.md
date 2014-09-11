@@ -17,7 +17,12 @@ For detailed information on processing options, [please click here](usage)
 
 
 <h3>Installation</h3>
-Details of installation (e.g. via pip).
+Dependancies include: matlab, java, and python (numpy and pandas).
+```
+javac *.java
+```
+
+For detailed information on installing this software, [please click here](installation)
 
 
 <h3>Data processing overview</h3>
