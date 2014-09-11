@@ -31,11 +31,5 @@ We are using a combination of published methods to extract meaningful health inf
 ![Accelerometer data processing overview](http://users.fmrib.ox.ac.uk/~adoherty/accProcessingOverview.png)
 
 
-Both of these commands will write an output file in .wav format that contains the calibrated accelerometer readings (you can also use .flac for compression). The first three track correspond to X,Y,Z scaled between -8 and 8 [g]. Invalid entries are zero across all tracks. The fourth track contains the temperature readings (positive entries between 0 and 100) and light readings (negative entries between 0 and 1000). The position along the track indicates when these were sampled.
-
-
-
-Why should you calibrate your data? Check the example plot in the repository: calibrationExample.png
-
 <h6>Licence</h6>
 This project is released under a BSD Licence (see LICENCE)
