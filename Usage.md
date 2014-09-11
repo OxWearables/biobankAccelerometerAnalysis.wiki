@@ -6,6 +6,8 @@ python ActivitySummaryFromEpochs.py [input_file.CWA] [options]
 python ActivitySummaryFromEpochs.py p001.cwa
 ```
 
+[Click here for a sample .CWA file.](http://users.fmrib.ox.ac.uk/~adoherty/p001.cwa)<br>
+
 Options include:
  - Specifying matlab path
 ```
