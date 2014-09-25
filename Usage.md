@@ -23,7 +23,7 @@ python ActivitySummaryFromEpochs.py p001.cwa matlab:/usr/local/matlab/R2014a/bin
 
 
 <h4>Matlab implementation for reading, interpolating and calibrating CWA files</h4>
-In the folder matlab you can find code for the first step of the [accelerometer data processing pipeline](http://users.fmrib.ox.ac.uk/~adoherty/accProcessingOverview.png). Most parameters are currently hard-coded at for improved speed. On a typical .CWA file this script should run within ~100 seconds, although that may depend on the speed of your machine. You can either run the code from the matlab shell or invoke MATLAB from the command line (e.g. in linux, mac os x). 
+In the folder matlab you can find code for the first step of the [accelerometer data processing pipeline](http://users.fmrib.ox.ac.uk/~adoherty/accProcessingOverview.png). Most parameters are currently hard-coded for improved speed. On a typical .CWA file this script should run within ~100 seconds, although that may depend on the speed of your machine. You can either run the code from the matlab shell or invoke MATLAB from the command line (e.g. in linux, mac os x). 
 
 In MATLAB, change to the matlab directory of this repository and run:
 ```
