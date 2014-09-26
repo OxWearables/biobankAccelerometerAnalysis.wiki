@@ -5,7 +5,7 @@ Interpreted levels of physical activity can vary, as many approaches can be take
 
 <br><br>
 <h4>Data Preparation</h4>
-This stage of the process accepts a raw accelerometer file, interpolates it to the intended sample frequency (100Hz in the case of UK Biobank), performs automated calibration of the x/y/z axes, and writes a new cleaned output file in .wav format. The first three wav channels correspond to x/y/z scaled between -8 and 8 [g]. Invalid entries are zero across all three channels. The fourth channel contains the temperature readings (positive entries between 0 and 100) and light readings (negative entries between 0 and 1000). The position along the channel indicates when these were sampled.
+This stage of the process accepts a raw accelerometer file, interpolates it to the intended sample frequency (100Hz in the case of UK Biobank), performs automated calibration of the x/y/z axes, and writes a new cleaned output file in .wav format. The first three wav channels correspond to x/y/z scaled between -8 and 8 [g]. Invalid entries are marked zero across all three channels. The fourth channel contains the temperature readings (positive entries between 0 and 100) and light readings (negative entries between 0 and 1000). The position along the channel indicates when these were sampled.
 
 <br>
 <h5>Interpolate axes sampling to 100Hz</h5>
@@ -43,9 +43,9 @@ We apply a fourth order Butterworth filter with a 15 Hz cut-off [1](http://aje.o
 ```java
 BandpassFilter filter = new BandpassFilter(0.50, 15, 100);
 ...
-epochSvmVals.add(getVectorMagnitude(x,y,z));
+epochAvgVMVals.add(getVectorMagnitude(x,y,z));
 ...
-filter.filter(epochSvmVals);
+filter.filter(epochAvgVmVals);
 ```
 
 Other approaches in literature do not apply filtering, and instead use the raw data in its original form [2](http://www.ncbi.nlm.nih.gov/pubmed/21088628).
@@ -55,8 +55,16 @@ Other approaches in literature do not apply filtering, and instead use the raw d
 We extract the absolute value of the filtered euclidean norm vector magnitude values [2] (http://www.ncbi.nlm.nih.gov/pubmed/21088628).
 
 ```java
-//take abs(SVM-1) vals which must be done after filtering
-abs(epochSvmVals);
+//take abs( filtered(AvgVm-1) ). Must be done after filtering
+abs(epochAvgVmVals);
+```
+
+```java
+private static void abs(List<Double> vals) {
+    for(int c=0; c<vals.size(); c++) {
+        vals.set(c, Math.abs(vals.get(c)));
+    }
+}
 ```
 
 Other approaches in literature have truncated negative values (of the x/y/z axes values minus 1g) to zero [1](http://aje.oxfordjournals.org/content/early/2014/02/04/aje.kwt330.abstract.html). <b>Such an approach ignores x% of useable data.</b>
