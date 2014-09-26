@@ -38,7 +38,7 @@ private static double getVectorMagnitude(double x, double y, double z) {
 
 <br>
 <h5>Filter signal</h5>
-We apply a fourth order Butterworth filter with a 15 Hz cut-off [1](http://aje.oxfordjournals.org/content/early/2014/02/04/aje.kwt330.abstract.html), [3](http://www.ncbi.nlm.nih.gov/pubmed/23604069).
+We apply a fourth order Butterworth filter with a 15 Hz cut-off [1](http://aje.oxfordjournals.org/content/early/2014/02/04/aje.kwt330.abstract.html), [3](http://www.ncbi.nlm.nih.gov/pubmed/23604069). This is applied to each epoch, but uses a convolution filter, so is therefore the same as if filtered over all the readings in the dataset i.e. there is no hard cut-off at epoch boundaries.
 
 ```java
 BandpassFilter filter = new BandpassFilter(0.50, 15, 100);
@@ -74,6 +74,38 @@ Other approaches in literature have truncated negative values (of the x/y/z axes
 
 <br>
 <h5>Epoch generation</h5>
+
+
+```java
+for (int s=0 ; s<epochBuf.length ; s+=bytesPerFrame) {
+    //If valid, record x/y/z vals (i.e. not all zeros)
+    if(x!=0 && y!=0 && z!=0) {
+        xVals.add(x);
+        yVals.add(y);
+        zVals.add(z);
+        epochAvgVmVals.add(getVectorMagnitude(x,y,z));
+    }
+}
+//calculate epoch summary values (after filtering)
+avgVm = mean(epochAvgVmVals);
+xMean = mean(xVals);
+yMean = mean(yVals);
+zMean = mean(zVals);
+xRange = range(xVals);
+yRange = range(yVals);
+zRange = range(zVals);
+xStd = std(xVals, xMean);
+yStd = std(yVals, yMean);
+zStd = std(zVals, zMean);
+//write summary values to file
+epochSummary = timeFormat.format(epochStartTime.getTime());
+epochSummary += "," + avgVm;
+epochSummary += "," + xMean + "," + yMean + "," + zMean;
+epochSummary += "," + xRange + "," + yRange + "," + zRange;
+epochSummary += "," + xStd + "," + yStd + "," + zStd;
+epochSummary += "," + temperature + "," + xVals.size();
+writeLine(epochFileWriter, epochSummary);
+```
 
 <br>
 <h5>Detect nonWear</h5>
