@@ -154,5 +154,15 @@ def isEpisodeStart(valsQ, minCount, maxCount,
 <h5>Construct average day (diurnally adjusted)</h5>
 Some studies combine multiple days into an ‘average’ day [1](http://aje.oxfordjournals.org/content/early/2014/02/04/aje.kwt330.abstract.html), specifically averaging first/last days when more than 2 weekend days or more than five week days exist.
 
+```python
+#use python PANDAS framework to read in and store epochs
+e = pd.read_csv(epochFile, index_col=dateColumn, parse_dates=True,
+            header=headerSize)
+#diurnal adjustment: construct average 1440 minute day
+avgDay = e[['AvgVm']].groupby([e.index.hour, e.index.minute]).mean()
+#return average minute score
+return avgDay.mean()[0]
+```
+
 <br><br>
 <h4> Summary Physical Activity Variable</h4>
