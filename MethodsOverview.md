@@ -5,7 +5,7 @@ Interpreted levels of physical activity can vary, as many approaches can be take
 
 <br><br>
 <h4>Data Preparation</h4>
-This stage of the process accepts a raw accelerometer file, interpolates it to the intended sample frequency (100Hz in the case of UK Biobank), performs automated calibration of the x/y/z axes, and writes a new cleaned output file in .wav format. The first three wav channels correspond to x/y/z scaled between -8 and 8 [g]. Invalid entries are marked zero across all three channels. The fourth channel contains the temperature readings (positive entries between 0 and 100) and light readings (negative entries between 0 and 1000). The position along the channel indicates when these were sampled.
+This stage of the process accepts a raw accelerometer file, interpolates it to the intended sample frequency (100Hz in the case of UK Biobank), performs automated calibration of the x/y/z axes, and writes a new cleaned output file in .wav format. The first three wav channels correspond to x/y/z scaled between -8g and 8g. Invalid entries are marked zero across all three channels. The fourth channel contains the temperature readings (positive entries between 0 and 100) and light readings (negative entries between 0 and 1000). The position along the channel indicates when these were sampled.
 
 <br>
 <h5>Interpolate axes sampling to 100Hz</h5>
@@ -78,6 +78,45 @@ Other approaches in literature have truncated negative values (of the x/y/z axes
 <br>
 <h5>Detect nonWear</h5>
 To our knowledge only one wrist-worn non-wear time algorithm has been published, which identifies non-wear instances with a standard deviation of less than 13.0 mg (1 mg = 0.00981 m/s2) for at least two out of the three axes, or if the value range for at least two out of the three axes was less than 50 mg, with a minimum episode duration of 60 minutes [1](http://aje.oxfordjournals.org/content/early/2014/02/04/aje.kwt330.abstract.html), [4](http://www.plosone.org/article/info%3Adoi%2F10.1371%2Fjournal.pone.0022922)
+
+```python
+if seekingNewEpisode:          
+    #check if each axis has a stdev of less than <maxStd>
+    nonWearStart = [] #bool list on whether each axes meets start criteria
+    nonWearStart.append(isNonWearStart(xQ, maxStd, graceMaxFreq))
+    nonWearStart.append(isNonWearStart(yQ, maxStd, graceMaxFreq))
+    nonWearStart.append(isNonWearStart(zQ, maxStd, graceMaxFreq))
+    #it's a new nonwear episode if >=2/3 axes satisfy start episode criteria
+    # and also if the proposed start time occurs after prev episode end-time
+    if sum(nonWearStart) >=2 and (len(episodeList) == 0 or timesQ[0] > episodeList[-1].endTime):
+        newEpisode = behaviourEpisode(behavType)
+        newEpisode.startTime = timesQ[0]
+```
+
+```python
+def isEpisodeStart(valsQ, minCount, maxCount, 
+                        graceMaxFreq, graceMinCount, graceMaxCount):
+    if valsQ[0] >= minCount and valsQ[0] <= maxCount:
+        num_episode_items = 1
+        numGrace = 0
+        numInvalid = 0
+        #now count episode, grace, & invalid candidate items in remaining queue items
+        for instance_value in list(valsQ)[1:]:
+            if instance_value >= minCount and instance_value <= maxCount:
+                num_episode_items += 1
+            elif instance_value >= graceMinCount and instance_value <= graceMaxCount:
+                numGrace += 1
+            else: 
+                numInvalid += 1
+            #check to see if item is no longer a candidate activity start time
+            if numInvalid > 0 or numGrace > graceMaxFreq:
+                    break
+        #check if current item is a candidate episode start time
+        if numInvalid == 0 and numGrace <= graceMaxFreq:
+            return True
+    #Value isn't an episode start time if we get here
+    return False       
+```
 
 <br>
 <h5>Construct average day (diurnally adjusted)</h5>
