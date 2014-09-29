@@ -160,9 +160,11 @@ e = pd.read_csv(epochFile, index_col=dateColumn, parse_dates=True,
             header=headerSize)
 #diurnal adjustment: construct average 1440 minute day
 avgDay = e[['AvgVm']].groupby([e.index.hour, e.index.minute]).mean()
-#return average minute score
-return avgDay.mean()[0]
 ```
 
 <br><br>
 <h4> Summary Physical Activity Variable</h4>
+```python
+#return average minute score
+return avgDay.mean()[0]
+```
