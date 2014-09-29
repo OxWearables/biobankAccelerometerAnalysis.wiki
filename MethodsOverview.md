@@ -17,8 +17,7 @@ Dan/Nils to enter some text
 
 <br>
 <h5>Auto calibration</h5>
-Nils/Dan to enter some text, with reference to [Van Hees auto-calibration paper](http://jap.physiology.org/content/early/2014/07/31/japplphysiol.00421.2014) ... highlight old+new clipped values
-Why should you calibrate your data? Check the example plot in the repository: [calibrationExample.png](https://raw.githubusercontent.com/aidendoherty/biobankAcceleromerAnalysis/master/calibrationExample.png?token=8385742__eyJzY29wZSI6IlJhd0Jsb2I6YWlkZW5kb2hlcnR5L2Jpb2JhbmtBY2NlbGVyb21lckFuYWx5c2lzL21hc3Rlci9jYWxpYnJhdGlvbkV4YW1wbGUucG5nIiwiZXhwaXJlcyI6MTQxMjYwNzc2OX0%3D--847aa1b349575011d90c5e75fe8470713033ec37)
+Nils/Dan to enter some text, with reference to [Van Hees auto-calibration paper](http://jap.physiology.org/content/early/2014/07/31/japplphysiol.00421.2014) ... highlight old+new clipped values ... [For visual reference, this figure provides an overview of the effect of auto-calibrating raw accelereomter data](https://raw.githubusercontent.com/aidendoherty/biobankAcceleromerAnalysis/master/calibrationExample.png?token=8385742__eyJzY29wZSI6IlJhd0Jsb2I6YWlkZW5kb2hlcnR5L2Jpb2JhbmtBY2NlbGVyb21lckFuYWx5c2lzL21hc3Rlci9jYWxpYnJhdGlvbkV4YW1wbGUucG5nIiwiZXhwaXJlcyI6MTQxMjYwNzc2OX0%3D--847aa1b349575011d90c5e75fe8470713033ec37)
 
 <br><br>
 <h4>Vector Magnitude Processing</h4>
@@ -154,7 +153,9 @@ def isEpisodeStart(valsQ, minCount, maxCount,
 
 <br>
 <h5>Construct average day (diurnally adjusted)</h5>
-Some studies combine multiple days into an ‘average’ day [1](http://aje.oxfordjournals.org/content/early/2014/02/04/aje.kwt330.abstract.html), specifically averaging first/last days when more than 2 weekend days or more than five week days exist.
+We construct an average 1440 minute day from all available data recorded for each participant. Research has shown a similar approach to [be best capable of dealing with large periods of missing data as it takes into account the 24-hour cycle of human behaviour](http://www.plosone.org/article/info%3Adoi%2F10.1371%2Fjournal.pone.0022922).
+
+Other studies combine multiple days into an ‘average’ day [1](http://aje.oxfordjournals.org/content/early/2014/02/04/aje.kwt330.abstract.html), specifically averaging first/last days when more than 2 weekend days or more than five week days exist.
 
 ```python
 #use python PANDAS framework to read in and store epochs
@@ -166,6 +167,8 @@ avgDay = e[['AvgVm']].groupby([e.index.hour, e.index.minute]).mean()
 
 <br><br>
 <h4> Summary Physical Activity Variable</h4>
+We construct a physical activity outcome variable by taking the average sample value across the constructed average 1440 minute day.
+
 ```python
 #return average minute score
 return avgDay.mean()[0]
