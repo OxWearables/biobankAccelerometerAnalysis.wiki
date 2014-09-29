@@ -17,7 +17,7 @@ Dan/Nils to enter some text
 
 <br>
 <h5>Auto calibration</h5>
-Nils/Dan to enter some text ... highlight old+new clipped values
+Nils/Dan to enter some text, with reference to [Van Hees auto-calibration paper](http://jap.physiology.org/content/early/2014/07/31/japplphysiol.00421.2014) ... highlight old+new clipped values
 Why should you calibrate your data? Check the example plot in the repository: calibrationExample.png
 
 <br><br>
