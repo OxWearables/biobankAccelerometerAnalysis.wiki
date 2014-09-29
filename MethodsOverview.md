@@ -18,7 +18,7 @@ Dan/Nils to enter some text
 <br>
 <h5>Auto calibration</h5>
 Nils/Dan to enter some text, with reference to [Van Hees auto-calibration paper](http://jap.physiology.org/content/early/2014/07/31/japplphysiol.00421.2014) ... highlight old+new clipped values
-Why should you calibrate your data? Check the example plot in the repository: [calibrationExample.png]()
+Why should you calibrate your data? Check the example plot in the repository: [calibrationExample.png](https://raw.githubusercontent.com/aidendoherty/biobankAcceleromerAnalysis/master/calibrationExample.png?token=8385742__eyJzY29wZSI6IlJhd0Jsb2I6YWlkZW5kb2hlcnR5L2Jpb2JhbmtBY2NlbGVyb21lckFuYWx5c2lzL21hc3Rlci9jYWxpYnJhdGlvbkV4YW1wbGUucG5nIiwiZXhwaXJlcyI6MTQxMjYwNzc2OX0%3D--847aa1b349575011d90c5e75fe8470713033ec37)
 
 <br><br>
 <h4>Vector Magnitude Processing</h4>
