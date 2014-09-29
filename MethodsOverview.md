@@ -86,6 +86,8 @@ for (int s=0 ; s<epochBuf.length ; s+=bytesPerFrame) {
         epochAvgVmVals.add(getVectorMagnitude(x,y,z));
     }
 }
+filter.filter(epochAvgVmVals); //filter epoch VM values
+abs(epochAvgVmVals); //take abs(filtered VM - 1)
 //calculate epoch summary values (after filtering)
 avgVm = mean(epochAvgVmVals);
 xMean = mean(xVals);
