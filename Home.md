@@ -28,7 +28,7 @@ For detailed information on installing this software, [please click here](instal
 <h3>Data processing overview</h3>
 We are using a combination of published methods to extract meaningful health information from accelerometer data. For detailed information on our choice of methods, [please click here](methodsOverview)
 
-![Accelerometer data processing overview](http://users.fmrib.ox.ac.uk/~adoherty/accProcessingOverview18Dec.png)
+![Accelerometer data processing overview](http://users.fmrib.ox.ac.uk/~adoherty/accProcessingOverview.png)
 
 
 <h6>Licence</h6>
