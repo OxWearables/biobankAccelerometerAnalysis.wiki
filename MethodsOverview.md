@@ -66,7 +66,7 @@ private static void abs(List<Double> vals) {
 }
 ```
 
-Other approaches in literature have truncated negative values (of the x/y/z axes values minus 1g) to zero [1](http://aje.oxfordjournals.org/content/early/2014/02/04/aje.kwt330.abstract.html). <b>Such an approach ignores x% of useable data.</b>
+Other approaches in literature have truncated negative values (of the x/y/z axes values minus 1g) to zero [1](http://aje.oxfordjournals.org/content/early/2014/02/04/aje.kwt330.abstract.html).
 
 <br><br>
 <h4>Physical Activity Analysis</h4>
