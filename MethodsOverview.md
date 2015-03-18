@@ -37,7 +37,7 @@ private static double getVectorMagnitude(double x, double y, double z) {
 
 <br>
 <h5>Filter signal</h5>
-We apply a fourth order Butterworth filter with 0.2 Hz and 20 Hz cut-offs [1](http://aje.oxfordjournals.org/content/early/2014/02/04/aje.kwt330.abstract.html), [3](http://www.ncbi.nlm.nih.gov/pubmed/23604069). This is applied to each epoch, but uses a convolution filter, so is therefore the same as if filtered over all the readings in the dataset i.e. there is no hard cut-off at epoch boundaries.
+We apply a fourth order Butterworth filter with 0.2 Hz and 20 Hz cut-offs [3](http://www.ncbi.nlm.nih.gov/pubmed/23604069). This is applied to each epoch, but uses a convolution filter, so is therefore the same as if filtered over all the readings in the dataset i.e. there is no hard cut-off at epoch boundaries.
 
 ```java
 BandpassFilter filter = new BandpassFilter(0.20, 20, 100);
