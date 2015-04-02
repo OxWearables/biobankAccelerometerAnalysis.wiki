@@ -2,8 +2,8 @@
 To extract a summary of movement (average sample vector magnitude) and (non)wear time from raw Axivity .CWA accelerometer files:
 
 ```
-python ActivitySummaryFromEpochs.py [input_file.CWA] [options]
-python ActivitySummaryFromEpochs.py p001.cwa
+python ActivitySummary.py [input_file.CWA] [options]
+python ActivitySummary.py p001.cwa
 ```
 
 [Click here for a sample .CWA file.](http://users.fmrib.ox.ac.uk/~adoherty/p001.cwa)<br>
@@ -11,7 +11,7 @@ python ActivitySummaryFromEpochs.py p001.cwa
 Options include:
  - Specifying matlab path
 ```
-python ActivitySummaryFromEpochs.py p001.cwa matlab:/usr/local/matlab/R2014a/bin/matlab
+python ActivitySummary.py p001.cwa matlab:/usr/local/matlab/R2014a/bin/matlab
 ```
 
  - Folder to write epoch summaries
