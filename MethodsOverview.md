@@ -36,7 +36,7 @@ private static double getVectorMagnitude(double x, double y, double z) {
 ```
 
 <br>
-<h5>Gravity and noise removal/h5>
+<h5>Gravity and noise removal</h5>
 We remove gravity and machine noise using a fourth order Butterworth band pass filter with 0.2Hz and 20Hz cut offs. This filter is applied to the vector magnitude scores, rather than the individual axes, due to more precise identification of arm swinging and rotations. No significant difference was found on the final outcome variable when investigating other alternative approaches, such as removing one gravitational unit from the vector magnitude13, or using different high pass and low pass parameters (see supplement).
 
 ```java
@@ -108,7 +108,7 @@ writeLine(epochFileWriter, epochSummary);
 
 <br>
 <h5>Detect nonWear</h5>
-To our knowledge only one wrist-worn non-wear time algorithm has been published, which identifies non-wear instances with a standard deviation of less than 13.0 mg (1 mg = 0.00981 m/s2) for at least two out of the three axes, or if the value range for at least two out of the three axes was less than 50 mg, with a minimum episode duration of 60 minutes [1](http://aje.oxfordjournals.org/content/early/2014/02/04/aje.kwt330.abstract.html), [4](http://www.plosone.org/article/info%3Adoi%2F10.1371%2Fjournal.pone.0022922)
+We use the same criteria to identify stationary 10 second episodes as described in the calibration procedure. Valid nonwear episodes are then identified as consecutive stationary episodes occurring for at least 60 minutes7,15.
 
 ```python
 if seekingNewEpisode:          
@@ -150,10 +150,8 @@ def isEpisodeStart(valsQ, minCount, maxCount,
 ```
 
 <br>
-<h5>Construct average day (diurnally adjusted)</h5>
-We construct an average 1440 minute day from all available data recorded for each participant. Research has shown a similar approach to [be best capable of dealing with large periods of missing data as it takes into account the 24-hour cycle of human behaviour](http://www.plosone.org/article/info%3Adoi%2F10.1371%2Fjournal.pone.0022922).
-
-Other studies combine multiple days into an ‘average’ day [1](http://aje.oxfordjournals.org/content/early/2014/02/04/aje.kwt330.abstract.html), specifically averaging first/last days when more than 2 weekend days or more than five week days exist.
+<h5>Weartime weighting</h5>
+When participant data is not complete, patterns of wear can have an effect on the summary variable16. For example, the average vector magnitude will be higher if the device does not record sleep at night versus activity during the day. Similar to the Pelotas cohort15, we impute invalid data segments by the average of similar time-of-day data points (one minute granularity) on different days of the measurement.
 
 ```python
 #use python PANDAS framework to read in and store epochs
@@ -165,7 +163,7 @@ avgDay = e[['AvgVm']].groupby([e.index.hour, e.index.minute]).mean()
 
 <br><br>
 <h4> Summary Physical Activity Variable</h4>
-We construct a physical activity outcome variable by taking the average sample value across the constructed average 1440 minute day.
+We construct a physical activity outcome variable by averaging all values from the weartime weighted day. To represent how often each individual spends in various categories of physical activity intensity, we generate an empirical cumulative distribution function from all available 5 second epochs17.
 
 ```python
 #return average minute score
