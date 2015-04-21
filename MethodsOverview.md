@@ -11,8 +11,7 @@ This stage of the process accepts a raw accelerometer file, interpolates it to t
 <h5>Calibration</h5>
 Inter-device acceleration readings can differ under the same conditions, thus making calibration of device data critical. Accelerometers are usually calibrated as part of the manufacturing process under non-movement conditions, but this procedure can be cumbersome in large studies requiring many devices. Therefore we use the software calibration procedure described by [Van Hees and colleagues](http://jap.physiology.org/content/early/2014/07/31/japplphysiol.00421.2014). We first find 10 second stationary episodes in data, where all three axes have a standard deviation of less than 13.0 mg. Then an iterative closest point fitting process is used to regress the vector magnitude output to a unit gravity sphere. Note that we use an ordinary least squares linear regression, rather than weighted linear regression as we found there to be no difference in error across 1000 individuals (see supplement 1). If insufficient data is available to conduct calibration for a given participant (using criteria specified by [Van Hees and colleagues](http://jap.physiology.org/content/early/2014/07/31/japplphysiol.00421.2014)), we use the calibration coefficients from the previous participant who had worn the same device.
 
-'''python
-
+```python
 def getCalibrationCoefs(staticBoutsFile):
     """
     Get axes offset/gain/temp calibration coefficients through linear regression
@@ -77,7 +76,7 @@ def getCalibrationCoefs(staticBoutsFile):
         if improvement < minIterImprovement:
             break #break if not largely converged
     return bestIntercept, bestSlope, bestTemp, meanTemp, initError, bestError, xMin, xMax, yMin, yMax, zMin, zMax
-'''
+```
 
 <br>
 <h5>Resampling</h5>
