@@ -8,36 +8,36 @@ Interpreted levels of physical activity can vary, as many approaches can be take
 This stage of the process accepts a raw accelerometer file, interpolates it to the intended sample frequency (100Hz in the case of UK Biobank), performs automated calibration of the x/y/z axes, and writes a new cleaned output file in .wav format. The first three wav channels correspond to x/y/z scaled between -8g and 8g. Invalid entries are marked zero across all three channels. The fourth channel contains the temperature readings (positive entries between 0 and 100) and light readings (negative entries between 0 and 1000). The position along the channel indicates when these were sampled.
 
 <br>
-<h5>Interpolate axes sampling to 100Hz</h5>
-Dan/Nils to enter some text
+<h5>Calibration</h5>
+Inter-device acceleration readings can differ under the same conditions, thus making calibration of device data critical. Accelerometers are usually calibrated as part of the manufacturing process under non-movement conditions, but this procedure can be cumbersome in large studies requiring many devices. Therefore we use the software calibration procedure described by [Van Hees and colleagues](http://jap.physiology.org/content/early/2014/07/31/japplphysiol.00421.2014). We first find 10 second stationary episodes in data, where all three axes have a standard deviation of less than 13.0 mg. Then an iterative closest point fitting process is used to regress the vector magnitude output to a unit gravity sphere. Note that we use an ordinary least squares linear regression, rather than weighted linear regression as we found there to be no difference in error across 1000 individuals (see supplement 1). If insufficient data is available to conduct calibration for a given participant (using criteria specified by [Van Hees and colleagues](http://jap.physiology.org/content/early/2014/07/31/japplphysiol.00421.2014)), we use the calibration coefficients from the previous participant who had worn the same device.
+
+<br>
+<h5>Resampling</h5>
+While the accelerometer is setup to record data at 100Hz, the actual sample rate can fluctuate between 98-103Hz. Thus we resample the recorded data to the intended 100Hz sample rate. We apply a simple linear resampling method on the data, which produces equivalent output to quadratic and cubic resampling methods. Note that such interrogation would not be possible using GENEActiv or Actigraph accelerometers that use proprietary methods.
 
 <br>
 <h5>Highlight interrupts, and invalid values</h5>
-Dan/Nils to enter some text 
-
-<br>
-<h5>Auto calibration</h5>
-Nils/Dan to enter some text, with reference to [Van Hees auto-calibration paper](http://jap.physiology.org/content/early/2014/07/31/japplphysiol.00421.2014) ... highlight old+new clipped values ... [For visual reference, this figure provides an overview of the effect of auto-calibrating raw accelereomter data](https://raw.githubusercontent.com/aidendoherty/biobankAcceleromerAnalysis/master/calibrationExample.png?token=8385742__eyJzY29wZSI6IlJhd0Jsb2I6YWlkZW5kb2hlcnR5L2Jpb2JhbmtBY2NlbGVyb21lckFuYWx5c2lzL21hc3Rlci9jYWxpYnJhdGlvbkV4YW1wbGUucG5nIiwiZXhwaXJlcyI6MTQxMjYwNzc2OX0%3D--847aa1b349575011d90c5e75fe8470713033ec37)
+Clipped values are flagged when readings beyond the sensor’s dynamic range of +-8g are recorded before and after calibration. We also log data recording errors and ‘interrupts’ where participants may have tried to plug their accelerometer device into a computer.
 
 <br><br>
 <h4>Vector Magnitude Processing</h4>
-We compute the average sample vector magnitude of all included acceleration readings to construct an overall motion score as a proxy of physical activity [1](http://aje.oxfordjournals.org/content/early/2014/02/04/aje.kwt330.abstract.html). As this measure is continuous, and requires no threshold selections, it may be the most appropriate covariate measure of physical activity in UK Biobank.
+We compute the average sample vector magnitude of all included acceleration readings to construct an overall motion score as a proxy of physical activity [1](http://aje.oxfordjournals.org/content/early/2014/02/04/aje.kwt330.abstract.html). As this measure is continuous, and requires no threshold selections, it may be the most appropriate summary measure of physical activity in UK Biobank.
 
-Other approaches in literature have computed the sum vector magnitude across all samples in an epoch [7](http://www.ncbi.nlm.nih.gov/pubmed/18091006). Such an approach is dependant on the sample rate though, as a dataset sampled at 100Hz wold have a sum vector magnitude value twice that sampled at 50Hz.
+Other approaches in literature have computed the sum vector magnitude across all samples in an epoch [7](http://www.ncbi.nlm.nih.gov/pubmed/18091006). Such an approach is dependant on the sample rate though.
 
 <br>
 <h5>Convert x/y/z axes to vector magnitude</h5>
-We extract the the euclidean norm (vector magnitude) of the x/y/z axes values minus 1g [2](http://www.ncbi.nlm.nih.gov/pubmed/21088628), [1](http://aje.oxfordjournals.org/content/early/2014/02/04/aje.kwt330.abstract.html).
+We extract the the euclidean norm (vector magnitude) of the x/y/z axes values
 
 ```java
 private static double getVectorMagnitude(double x, double y, double z) {
-    return Math.sqrt(x*x + y*y + z*z)-1;
+    return Math.sqrt(x*x + y*y + z*z);
 }
 ```
 
 <br>
-<h5>Filter signal</h5>
-We apply a fourth order Butterworth filter with 0.2 Hz and 20 Hz cut-offs [3](http://www.ncbi.nlm.nih.gov/pubmed/23604069). This is applied to each epoch, but uses a convolution filter, so is therefore the same as if filtered over all the readings in the dataset i.e. there is no hard cut-off at epoch boundaries.
+<h5>Gravity and noise removal/h5>
+We remove gravity and machine noise using a fourth order Butterworth band pass filter with 0.2Hz and 20Hz cut offs. This filter is applied to the vector magnitude scores, rather than the individual axes, due to more precise identification of arm swinging and rotations. No significant difference was found on the final outcome variable when investigating other alternative approaches, such as removing one gravitational unit from the vector magnitude13, or using different high pass and low pass parameters (see supplement).
 
 ```java
 BandpassFilter filter = new BandpassFilter(0.20, 20, 100);
@@ -47,14 +47,12 @@ epochAvgVMVals.add(getVectorMagnitude(x,y,z));
 filter.filter(epochAvgVmVals);
 ```
 
-Other approaches in literature do not apply filtering, and instead use the raw data in its original form [2](http://www.ncbi.nlm.nih.gov/pubmed/21088628).
-
 <br>
-<h5>Select movement score</h5>
-We extract the absolute value of the filtered euclidean norm vector magnitude values [2] (http://www.ncbi.nlm.nih.gov/pubmed/21088628).
+<h5>Negative values</h5>
+We extract the absolute filtered vector magnitude values to represent total sensor movement as a proxy for physical activity.
 
 ```java
-//take abs( filtered(AvgVm-1) ). Must be done after filtering
+//take abs( filtered(avgVm) ). Must be done after filtering
 abs(epochAvgVmVals);
 ```
 
