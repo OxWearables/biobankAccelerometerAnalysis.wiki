@@ -71,7 +71,7 @@ def getCalibrationCoefs(staticBoutsFile):
             bestError = rms
         if improvement < minIterImprovement:
             break #break if not largely converged
-    return bestIntercept, bestSlope, bestTemp, meanTemp, initError, bestError, xMin, xMax, yMin, yMax, zMin, zMax
+    return bestIntercept, bestSlope, bestTemp, meanTemp, initError, bestError, xMin, xMax, yMin, yMax, zMin, zMax, len(axesVals)
 ```
 
 <br>
