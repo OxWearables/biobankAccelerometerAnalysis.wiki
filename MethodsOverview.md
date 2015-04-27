@@ -12,7 +12,7 @@ This stage of the process accepts a raw accelerometer file, interpolates it to t
 Inter-device acceleration readings can differ under the same conditions, thus making calibration of device data critical. Accelerometers are usually calibrated as part of the manufacturing process under non-movement conditions, but this procedure can be cumbersome in large studies requiring many devices. Therefore we use the software calibration procedure described by [Van Hees and colleagues](http://jap.physiology.org/content/early/2014/07/31/japplphysiol.00421.2014). We first find 10 second stationary episodes in data, where all three axes have a standard deviation of less than 13.0 mg. Then an iterative closest point fitting process is used to regress the vector magnitude output to a unit gravity sphere. Note that we use an ordinary least squares linear regression, rather than weighted linear regression as we found there to be no difference in error across 1000 individuals (see supplement 1). If insufficient data is available to conduct calibration for a given participant (using criteria specified by [Van Hees and colleagues](http://jap.physiology.org/content/early/2014/07/31/japplphysiol.00421.2014)), we use the calibration coefficients from the previous participant who had worn the same device.
 
 ```python
-line 89, ActivitySummary.py
+#line 89, ActivitySummary.py
 commandArgs = ["java", "-XX:ParallelGCThreads=1", javaEpochProcess,
         rawFile, "outputFile:" + stationaryFile, "verbose:" + str(verbose),
         "filter:true", "getStationaryBouts:true", "epochPeriod:10",
@@ -25,7 +25,7 @@ if(!getStationaryBouts || (xStd<staticStd && yStd<staticStd && zStd<staticStd)) 
 }
 ```
 ```python
-//line 375 - ActivitySummary.py
+#line 375 - ActivitySummary.py
 def getCalibrationCoefs(staticBoutsFile):
     """
     Get axes offset/gain/temp calibration coefficients through linear regression
@@ -199,8 +199,21 @@ Other approaches in literature have truncated negative values (of the x/y/z axes
 
 <br>
 <h5>Epoch generation</h5>
-
-
+We combine the raw data into 5 second epochs for summary data analysis, maintaining the average vector magnitude value over the epoch.
+```python
+#line 92, ActivitySummary.py
+epochSec = 5
+...
+#line 98
+commandArgs = ["java", "-XX:ParallelGCThreads=1", javaEpochProcess,
+        rawFile, "outputFile:" + epochFile, "verbose:" + str(verbose),
+        "filter:true", "xIntercept:" + str(calOff[0]),
+        "yIntercept:" + str(calOff[1]), "zIntercept:" + str(calOff[2]),
+        "xSlope:" + str(calSlope[0]), "ySlope:" + str(calSlope[1]),
+        "zSlope:" + str(calSlope[2]), "xTemp:" + str(calTemp[0]),
+        "yTemp:" + str(calTemp[1]), "zTemp:" + str(calTemp[2]),
+        "meanTemp:" + str(meanTemp), epochPeriodStr]
+```
 ```java
 //line 361, AxivityAx3Epochs.java
 currentPeriod = (int) ((blockTime.getTimeInMillis() -
@@ -240,6 +253,7 @@ if(!getStationaryBouts ||
 We use the same criteria to identify stationary 10 second episodes as described in the calibration procedure. Valid nonwear episodes are then identified as consecutive stationary episodes occurring for at least 60 minutes7,15.
 
 ```python
+#line 185, ActivitySummary.py
 if seekingNewEpisode:          
     #check if each axis has a stdev of less than <maxStd>
     nonWearStart = [] #bool list on whether each axes meets start criteria
@@ -254,6 +268,7 @@ if seekingNewEpisode:
 ```
 
 ```python
+#line 261, behaviourEpisode.py
 def isEpisodeStart(valsQ, minCount, maxCount, 
                         graceMaxFreq, graceMinCount, graceMaxCount):
     if valsQ[0] >= minCount and valsQ[0] <= maxCount:
@@ -283,11 +298,14 @@ def isEpisodeStart(valsQ, minCount, maxCount,
 When participant data is not complete, patterns of wear can have an effect on the summary variable16. For example, the average vector magnitude will be higher if the device does not record sleep at night versus activity during the day. Similar to the Pelotas cohort15, we impute invalid data segments by the average of similar time-of-day data points (one minute granularity) on different days of the measurement.
 
 ```python
+#line 193, ActivitySummary.py
 #use python PANDAS framework to read in and store epochs
 e = pd.read_csv(epochFile, index_col=dateColumn, parse_dates=True,
             header=headerSize)
+...
+#line 211
 #diurnal adjustment: construct average 1440 minute day
-avgDay = e[['AvgVm']].groupby([e.index.hour, e.index.minute]).mean()
+avgDay = e['avgVm'].groupby([e.index.hour, e.index.minute]).mean()
 ```
 
 <br><br>
@@ -295,6 +313,19 @@ avgDay = e[['AvgVm']].groupby([e.index.hour, e.index.minute]).mean()
 We construct a physical activity outcome variable by averaging all values from the weartime weighted day. To represent how often each individual spends in various categories of physical activity intensity, we generate an empirical cumulative distribution function from all available 5 second epochs17.
 
 ```python
-#return average minute score
-return avgDay.mean()[0]
+#line 251, ActivitySummary.py
+return avgDay.mean()
+...
+#line 214, ActivitySummary.py
+#calculate empirical cumulative distribution function of vector magnitudes
+ecdf = sm.distributions.ECDF(e['avgVm'])
+#1mg categories from 1-100mg
+x, step = np.linspace(0.001, .100, 100, retstep=True)
+ecdfLow = ecdf(x)
+#10mg categories from 110mg to 1g 
+x, step = np.linspace(.110, 1.0, 90, retstep=True)
+ecdfMid = ecdf(x)
+#100mg categories from 1g to 3g
+x, step = np.linspace(1.1, 3.0, 20, retstep=True)
+ecdfHigh = ecdf(x)
 ```
