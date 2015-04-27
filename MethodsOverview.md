@@ -330,3 +330,25 @@ ecdfMid = ecdf(x)
 x, step = np.linspace(1.1, 3.0, 20, retstep=True)
 ecdfHigh = ecdf(x)
 ```
+
+<br>
+<h5>Time series file</h5>
+To generate simple a csv time series file for each participant. This will provide researchers with a simple to interrogate dataset, without the need for expertise in processing large complex raw data files.
+```python
+#line 226, ActivitySummary.py
+#write time series file
+#replace null (i.e. nonWear) avgVm vals with mean avgVm from same time in other days
+e['hour'] = e.index.hour
+e['minute'] = e.index.minute
+ts = e.join(e.groupby(('hour','minute'))['avgVm'].mean(), on=['hour','minute'], rsuffix='_imputed')
+ts['vm'] = ts['avgVm'].fillna(ts['avgVm_imputed'])
+#convert 'vm' to mg units, and highlight any imputed values
+ts['vmFinal'] = ts['vm'] * 1000
+ts['imputed'] = np.isnan(ts['avgVm']).replace({True:'1',False:''}) #highlighted as 1 or <blank>
+#prepare time series header
+tsHead = 'acceleration (mg) - '
+tsHead += ts.index.min().strftime('%Y-%m-%d %H:%M:%S') + ' - '
+tsHead += ts.index.max().strftime('%Y-%m-%d %H:%M:%S') + ' - '
+tsHead += 'sampleRate = ' + str(epochSec) + ' seconds'
+ts[['vmFinal','imputed']].to_csv(tsFile, float_format='%.1f',index=False,header=[tsHead,'imputed'])
+```
