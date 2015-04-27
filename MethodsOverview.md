@@ -96,6 +96,7 @@ While the accelerometer is setup to record data at 100Hz, the actual sample rate
 <h5>Highlight interrupts, and invalid values</h5>
 Clipped values are flagged when readings beyond the sensor’s dynamic range of +-8g are recorded before and after calibration. We also log data recording errors and ‘interrupts’ where participants may have tried to plug their accelerometer device into a computer.
 ```java
+//line 44 AxivityAx3Epochs.java
 int range = 8;
 ...
 //line 336 AxivityAx3Epochs.java
