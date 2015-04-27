@@ -73,6 +73,12 @@ def getCalibrationCoefs(staticBoutsFile):
             break #break if not largely converged
     return bestIntercept, bestSlope, bestTemp, meanTemp, initError, bestError, xMin, xMax, yMin, yMax, zMin, zMax, len(axesVals)
 ```
+```java
+//line 400 https://github.com/aidendoherty/biobankAccelerometerAnalysis/blob/master/AxivityAx3Epochs.java
+if(!getStationaryBouts || (xStd<staticStd && yStd<staticStd && zStd<staticStd)) {
+    writeLine(epochWriter, epochSummary);        
+}
+```
 
 <br>
 <h5>Resampling</h5>
@@ -84,6 +90,7 @@ Clipped values are flagged when readings beyond the sensor’s dynamic range of 
 ```java
 int range = 8;
 ...
+//line 336 https://github.com/aidendoherty/biobankAccelerometerAnalysis/blob/master/AxivityAx3Epochs.java
 //check if any clipping present, use ==range as it's clipped here
 if(x<=-range || x>=range || y<=-range || y>=range || z<=-range || z>=range){
     clipsCounter[0] += 1;
@@ -114,6 +121,17 @@ if(x<-range || x>range || y<-range || y>range || z<-range || z>range){
         z = range;
 }
 ```
+```java
+//line 382 https://github.com/aidendoherty/biobankAccelerometerAnalysis/blob/master/AxivityAx3Epochs.java
+//see if values have been abnormally stuck this epoch
+double stuckVal = 1.5;
+if (xStd==0 && (xMean<-stuckVal || xMean>stuckVal))
+    errCounter[0] += 1;
+if (yStd==0 && (yMean<-stuckVal || yMean>stuckVal))
+    errCounter[0] += 1;
+if (zStd==0 && (zMean<-stuckVal || zMean>stuckVal))
+    errCounter[0] += 1;
+```
 
 <br><br>
 <h4>Vector Magnitude Processing</h4>
@@ -126,6 +144,7 @@ Other approaches in literature have computed the sum vector magnitude across all
 We extract the the euclidean norm (vector magnitude) of the x/y/z axes values
 
 ```java
+//line 468, https://github.com/aidendoherty/biobankAccelerometerAnalysis/blob/master/AxivityAx3Epochs.java
 private static double getVectorMagnitude(double x, double y, double z) {
     return Math.sqrt(x*x + y*y + z*z);
 }
@@ -136,10 +155,13 @@ private static double getVectorMagnitude(double x, double y, double z) {
 We remove gravity and machine noise using a fourth order Butterworth band pass filter with 0.2Hz and 20Hz cut offs. This filter is applied to the vector magnitude scores, rather than the individual axes, due to more precise identification of arm swinging and rotations. No significant difference was found on the final outcome variable when investigating other alternative approaches, such as removing one gravitational unit from the vector magnitude13, or using different high pass and low pass parameters (see supplement).
 
 ```java
+//line 35 https://github.com/aidendoherty/biobankAccelerometerAnalysis/blob/master/AxivityAx3Epochs.java
 BandpassFilter filter = new BandpassFilter(0.20, 20, 100);
 ...
+//line 419 https://github.com/aidendoherty/biobankAccelerometerAnalysis/blob/master/AxivityAx3Epochs.java
 epochAvgVMVals.add(getVectorMagnitude(x,y,z));
 ...
+//line 364 https://github.com/aidendoherty/biobankAccelerometerAnalysis/blob/master/AxivityAx3Epochs.java
 filter.filter(epochAvgVmVals);
 ```
 
@@ -148,11 +170,13 @@ filter.filter(epochAvgVmVals);
 We extract the absolute filtered vector magnitude values to represent total sensor movement as a proxy for physical activity.
 
 ```java
+//line 368, https://github.com/aidendoherty/biobankAccelerometerAnalysis/blob/master/AxivityAx3Epochs.java
 //take abs( filtered(avgVm) ). Must be done after filtering
 abs(epochAvgVmVals);
 ```
 
 ```java
+//line 472, https://github.com/aidendoherty/biobankAccelerometerAnalysis/blob/master/AxivityAx3Epochs.java
 private static void abs(List<Double> vals) {
     for(int c=0; c<vals.size(); c++) {
         vals.set(c, Math.abs(vals.get(c)));
@@ -170,6 +194,7 @@ Other approaches in literature have truncated negative values (of the x/y/z axes
 
 
 ```java
+//
 for (int s=0 ; s<epochBuf.length ; s+=bytesPerFrame) {
     //If valid, record x/y/z vals (i.e. not all zeros)
     if(x!=0 && y!=0 && z!=0) {
