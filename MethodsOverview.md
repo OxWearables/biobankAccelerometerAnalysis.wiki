@@ -12,6 +12,20 @@ This stage of the process accepts a raw accelerometer file, interpolates it to t
 Inter-device acceleration readings can differ under the same conditions, thus making calibration of device data critical. Accelerometers are usually calibrated as part of the manufacturing process under non-movement conditions, but this procedure can be cumbersome in large studies requiring many devices. Therefore we use the software calibration procedure described by [Van Hees and colleagues](http://jap.physiology.org/content/early/2014/07/31/japplphysiol.00421.2014). We first find 10 second stationary episodes in data, where all three axes have a standard deviation of less than 13.0 mg. Then an iterative closest point fitting process is used to regress the vector magnitude output to a unit gravity sphere. Note that we use an ordinary least squares linear regression, rather than weighted linear regression as we found there to be no difference in error across 1000 individuals (see supplement 1). If insufficient data is available to conduct calibration for a given participant (using criteria specified by [Van Hees and colleagues](http://jap.physiology.org/content/early/2014/07/31/japplphysiol.00421.2014)), we use the calibration coefficients from the previous participant who had worn the same device.
 
 ```python
+line 89, ActivitySummary.py
+commandArgs = ["java", "-XX:ParallelGCThreads=1", javaEpochProcess,
+        rawFile, "outputFile:" + stationaryFile, "verbose:" + str(verbose),
+        "filter:true", "getStationaryBouts:true", "epochPeriod:10",
+        "stationaryStd:0.013"]
+```
+```java
+//line 400 AxivityAx3Epochs.java
+if(!getStationaryBouts || (xStd<staticStd && yStd<staticStd && zStd<staticStd)) {
+    writeLine(epochWriter, epochSummary);        
+}
+```
+```python
+//line 375 - ActivitySummary.py
 def getCalibrationCoefs(staticBoutsFile):
     """
     Get axes offset/gain/temp calibration coefficients through linear regression
@@ -73,12 +87,6 @@ def getCalibrationCoefs(staticBoutsFile):
             break #break if not largely converged
     return bestIntercept, bestSlope, bestTemp, meanTemp, initError, bestError, xMin, xMax, yMin, yMax, zMin, zMax, len(axesVals)
 ```
-```java
-//line 400 https://github.com/aidendoherty/biobankAccelerometerAnalysis/blob/master/AxivityAx3Epochs.java
-if(!getStationaryBouts || (xStd<staticStd && yStd<staticStd && zStd<staticStd)) {
-    writeLine(epochWriter, epochSummary);        
-}
-```
 
 <br>
 <h5>Resampling</h5>
@@ -90,7 +98,7 @@ Clipped values are flagged when readings beyond the sensor’s dynamic range of 
 ```java
 int range = 8;
 ...
-//line 336 https://github.com/aidendoherty/biobankAccelerometerAnalysis/blob/master/AxivityAx3Epochs.java
+//line 336 AxivityAx3Epochs.java
 //check if any clipping present, use ==range as it's clipped here
 if(x<=-range || x>=range || y<=-range || y>=range || z<=-range || z>=range){
     clipsCounter[0] += 1;
@@ -122,7 +130,7 @@ if(x<-range || x>range || y<-range || y>range || z<-range || z>range){
 }
 ```
 ```java
-//line 382 https://github.com/aidendoherty/biobankAccelerometerAnalysis/blob/master/AxivityAx3Epochs.java
+//line 382 AxivityAx3Epochs.java
 //see if values have been abnormally stuck this epoch
 double stuckVal = 1.5;
 if (xStd==0 && (xMean<-stuckVal || xMean>stuckVal))
@@ -144,7 +152,7 @@ Other approaches in literature have computed the sum vector magnitude across all
 We extract the the euclidean norm (vector magnitude) of the x/y/z axes values
 
 ```java
-//line 468, https://github.com/aidendoherty/biobankAccelerometerAnalysis/blob/master/AxivityAx3Epochs.java
+//line 468, AxivityAx3Epochs.java
 private static double getVectorMagnitude(double x, double y, double z) {
     return Math.sqrt(x*x + y*y + z*z);
 }
@@ -155,13 +163,13 @@ private static double getVectorMagnitude(double x, double y, double z) {
 We remove gravity and machine noise using a fourth order Butterworth band pass filter with 0.2Hz and 20Hz cut offs. This filter is applied to the vector magnitude scores, rather than the individual axes, due to more precise identification of arm swinging and rotations. No significant difference was found on the final outcome variable when investigating other alternative approaches, such as removing one gravitational unit from the vector magnitude13, or using different high pass and low pass parameters (see supplement).
 
 ```java
-//line 35 https://github.com/aidendoherty/biobankAccelerometerAnalysis/blob/master/AxivityAx3Epochs.java
+//line 35 AxivityAx3Epochs.java
 BandpassFilter filter = new BandpassFilter(0.20, 20, 100);
 ...
-//line 419 https://github.com/aidendoherty/biobankAccelerometerAnalysis/blob/master/AxivityAx3Epochs.java
+//line 419 AxivityAx3Epochs.java
 epochAvgVMVals.add(getVectorMagnitude(x,y,z));
 ...
-//line 364 https://github.com/aidendoherty/biobankAccelerometerAnalysis/blob/master/AxivityAx3Epochs.java
+//line 364 AxivityAx3Epochs.java
 filter.filter(epochAvgVmVals);
 ```
 
@@ -170,13 +178,13 @@ filter.filter(epochAvgVmVals);
 We extract the absolute filtered vector magnitude values to represent total sensor movement as a proxy for physical activity.
 
 ```java
-//line 368, https://github.com/aidendoherty/biobankAccelerometerAnalysis/blob/master/AxivityAx3Epochs.java
+//line 368, AxivityAx3Epochs.java
 //take abs( filtered(avgVm) ). Must be done after filtering
 abs(epochAvgVmVals);
 ```
 
 ```java
-//line 472, https://github.com/aidendoherty/biobankAccelerometerAnalysis/blob/master/AxivityAx3Epochs.java
+//line 472, AxivityAx3Epochs.java
 private static void abs(List<Double> vals) {
     for(int c=0; c<vals.size(); c++) {
         vals.set(c, Math.abs(vals.get(c)));
@@ -194,19 +202,13 @@ Other approaches in literature have truncated negative values (of the x/y/z axes
 
 
 ```java
-//
-for (int s=0 ; s<epochBuf.length ; s+=bytesPerFrame) {
-    //If valid, record x/y/z vals (i.e. not all zeros)
-    if(x!=0 && y!=0 && z!=0) {
-        xVals.add(x);
-        yVals.add(y);
-        zVals.add(z);
-        epochAvgVmVals.add(getVectorMagnitude(x,y,z));
-    }
-}
-filter.filter(epochAvgVmVals); //filter epoch VM values
-abs(epochAvgVmVals); //take abs(filtered VM - 1)
-//calculate epoch summary values (after filtering)
+//line 361, AxivityAx3Epochs.java
+currentPeriod = (int) ((blockTime.getTimeInMillis() -
+        epochStartTime.getTimeInMillis())/1000);
+if (currentPeriod >= epochPeriod) {
+...
+//line 370, AxivityAx3Epochs.java
+//calculate epoch summary values
 avgVm = mean(epochAvgVmVals);
 xMean = mean(xVals);
 yMean = mean(yVals);
@@ -217,6 +219,7 @@ zRange = range(zVals);
 xStd = std(xVals, xMean);
 yStd = std(yVals, yMean);
 zStd = std(zVals, zMean);
+
 //write summary values to file
 epochSummary = timeFormat.format(epochStartTime.getTime());
 epochSummary += "," + avgVm;
@@ -224,7 +227,12 @@ epochSummary += "," + xMean + "," + yMean + "," + zMean;
 epochSummary += "," + xRange + "," + yRange + "," + zRange;
 epochSummary += "," + xStd + "," + yStd + "," + zStd;
 epochSummary += "," + temperature + "," + xVals.size();
-writeLine(epochFileWriter, epochSummary);
+epochSummary += "," + errCounter[0];
+epochSummary += "," + clipsCounter[0] + "," + clipsCounter[1];
+if(!getStationaryBouts || 
+        (xStd<staticStd && yStd<staticStd && zStd<staticStd)) {
+    writeLine(epochWriter, epochSummary);        
+}
 ```
 
 <br>
