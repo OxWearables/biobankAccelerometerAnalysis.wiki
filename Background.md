@@ -1,6 +1,0 @@
-<h3>Background</h3>
-Physical activity is a key health behaviour associated with a range of chronic diseases and premature mortality worldwide [1](http://www.sciencedirect.com/science/article/pii/S0140673612610319). One of the aims of UK Biobank is to provide new insights on population physical activity behaviour through collecting millions of raw accelerometer readings from each of its 100,000 participants. Accelerometers are free from bias associated with self-report such as social desirability, recall and comprehension difficulties [2](http://www.biomedcentral.com/content/pdf/1479-5868-8-44.pdf), [3](http://extranet.nuorisuomi.fi/download/attachments/3245041/The+Physical+Activity+Patterns+of+of+European+youth+with+reference+methods+of+assessment.pdf).
-
-However, the accelerometer data in UK Biobank is currently not cleaned or prepared for health researchers. Therefore, an expert working group has been invited to help extract meaningful health information from this dataset.
-
-Our software will allow non-specialists worldwide to benefit from the information currently locked within the accelerometer data of large health studies e.g. UK Biobank are asking 100,000 people to wear wrist-worn accelerometers for 1 week each, and will then monitor their health for the rest of their lives.
