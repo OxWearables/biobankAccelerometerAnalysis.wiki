@@ -1,0 +1,153 @@
+<h5>Epoch generation</h5>
+We combine the raw data into 5 second epochs for summary data analysis, maintaining the average vector magnitude value over the epoch.
+```python
+#line 92, ActivitySummary.py
+epochSec = 5
+...
+#line 98
+commandArgs = ["java", "-XX:ParallelGCThreads=1", javaEpochProcess,
+        rawFile, "outputFile:" + epochFile, "verbose:" + str(verbose),
+        "filter:true", "xIntercept:" + str(calOff[0]),
+        "yIntercept:" + str(calOff[1]), "zIntercept:" + str(calOff[2]),
+        "xSlope:" + str(calSlope[0]), "ySlope:" + str(calSlope[1]),
+        "zSlope:" + str(calSlope[2]), "xTemp:" + str(calTemp[0]),
+        "yTemp:" + str(calTemp[1]), "zTemp:" + str(calTemp[2]),
+        "meanTemp:" + str(meanTemp), epochPeriodStr]
+```
+```java
+//line 361, AxivityAx3Epochs.java
+currentPeriod = (int) ((blockTime.getTimeInMillis() -
+        epochStartTime.getTimeInMillis())/1000);
+if (currentPeriod >= epochPeriod) {
+...
+//line 370, AxivityAx3Epochs.java
+//calculate epoch summary values
+avgVm = mean(epochAvgVmVals);
+xMean = mean(xVals);
+yMean = mean(yVals);
+zMean = mean(zVals);
+xRange = range(xVals);
+yRange = range(yVals);
+zRange = range(zVals);
+xStd = std(xVals, xMean);
+yStd = std(yVals, yMean);
+zStd = std(zVals, zMean);
+
+//write summary values to file
+epochSummary = timeFormat.format(epochStartTime.getTime());
+epochSummary += "," + avgVm;
+epochSummary += "," + xMean + "," + yMean + "," + zMean;
+epochSummary += "," + xRange + "," + yRange + "," + zRange;
+epochSummary += "," + xStd + "," + yStd + "," + zStd;
+epochSummary += "," + temperature + "," + xVals.size();
+epochSummary += "," + errCounter[0];
+epochSummary += "," + clipsCounter[0] + "," + clipsCounter[1];
+if(!getStationaryBouts || 
+        (xStd<staticStd && yStd<staticStd && zStd<staticStd)) {
+    writeLine(epochWriter, epochSummary);        
+}
+```
+
+<br>
+<h5>Detect nonWear</h5>
+We use the same criteria to identify stationary 10 second episodes as described in the calibration procedure. Valid nonwear episodes are then identified as consecutive stationary episodes occurring for at least 60 minutes7,15.
+
+```python
+#line 185, ActivitySummary.py
+if seekingNewEpisode:          
+    #check if each axis has a stdev of less than <maxStd>
+    nonWearStart = [] #bool list on whether each axes meets start criteria
+    nonWearStart.append(isNonWearStart(xQ, maxStd, graceMaxFreq))
+    nonWearStart.append(isNonWearStart(yQ, maxStd, graceMaxFreq))
+    nonWearStart.append(isNonWearStart(zQ, maxStd, graceMaxFreq))
+    #it's a new nonwear episode if >=2/3 axes satisfy start episode criteria
+    # and also if the proposed start time occurs after prev episode end-time
+    if sum(nonWearStart) >=2 and (len(episodeList) == 0 or timesQ[0] > episodeList[-1].endTime):
+        newEpisode = behaviourEpisode(behavType)
+        newEpisode.startTime = timesQ[0]
+```
+
+```python
+#line 261, behaviourEpisode.py
+def isEpisodeStart(valsQ, minCount, maxCount, 
+                        graceMaxFreq, graceMinCount, graceMaxCount):
+    if valsQ[0] >= minCount and valsQ[0] <= maxCount:
+        num_episode_items = 1
+        numGrace = 0
+        numInvalid = 0
+        #now count episode, grace, & invalid candidate items in remaining queue items
+        for instance_value in list(valsQ)[1:]:
+            if instance_value >= minCount and instance_value <= maxCount:
+                num_episode_items += 1
+            elif instance_value >= graceMinCount and instance_value <= graceMaxCount:
+                numGrace += 1
+            else: 
+                numInvalid += 1
+            #check to see if item is no longer a candidate activity start time
+            if numInvalid > 0 or numGrace > graceMaxFreq:
+                    break
+        #check if current item is a candidate episode start time
+        if numInvalid == 0 and numGrace <= graceMaxFreq:
+            return True
+    #Value isn't an episode start time if we get here
+    return False       
+```
+
+<br>
+<h5>Weartime weighting</h5>
+When participant data is not complete, patterns of wear can have an effect on the summary variable16. For example, the average vector magnitude will be higher if the device does not record sleep at night versus activity during the day. Similar to the Pelotas cohort15, we impute invalid data segments by the average of similar time-of-day data points (one minute granularity) on different days of the measurement.
+
+```python
+#line 193, ActivitySummary.py
+#use python PANDAS framework to read in and store epochs
+e = pd.read_csv(epochFile, index_col=dateColumn, parse_dates=True,
+            header=headerSize)
+...
+#line 211
+#diurnal adjustment: construct average 1440 minute day
+avgDay = e['avgVm'].groupby([e.index.hour, e.index.minute]).mean()
+```
+
+<br><br>
+<h4> Summary Physical Activity Variable</h4>
+We construct a physical activity outcome variable by averaging all values from the weartime weighted day. To represent how often each individual spends in various categories of physical activity intensity, we generate an empirical cumulative distribution function from all available 5 second epochs17.
+
+```python
+#line 251, ActivitySummary.py
+return avgDay.mean()
+...
+#line 214, ActivitySummary.py
+#calculate empirical cumulative distribution function of vector magnitudes
+ecdf = sm.distributions.ECDF(e['avgVm'])
+#1mg categories from 1-100mg
+x, step = np.linspace(0.001, .100, 100, retstep=True)
+ecdfLow = ecdf(x)
+#10mg categories from 110mg to 1g 
+x, step = np.linspace(.110, 1.0, 90, retstep=True)
+ecdfMid = ecdf(x)
+#100mg categories from 1g to 3g
+x, step = np.linspace(1.1, 3.0, 20, retstep=True)
+ecdfHigh = ecdf(x)
+```
+
+<br>
+<h5>Time series file</h5>
+To generate simple a csv time series file for each participant. This will provide researchers with a simple to interrogate dataset, without the need for expertise in processing large complex raw data files.
+```python
+#line 226, ActivitySummary.py
+#write time series file
+#replace null (i.e. nonWear) avgVm vals with mean avgVm from same time in other days
+e['hour'] = e.index.hour
+e['minute'] = e.index.minute
+ts = e.join(e.groupby(('hour','minute'))['avgVm'].mean(), on=['hour','minute'], rsuffix='_imputed')
+ts['vm'] = ts['avgVm'].fillna(ts['avgVm_imputed'])
+#convert 'vm' to mg units, and highlight any imputed values
+ts['vmFinal'] = ts['vm'] * 1000
+ts['imputed'] = np.isnan(ts['avgVm']).replace({True:'1',False:''}) #highlighted as 1 or <blank>
+#prepare time series header
+tsHead = 'acceleration (mg) - '
+tsHead += ts.index.min().strftime('%Y-%m-%d %H:%M:%S') + ' - '
+tsHead += ts.index.max().strftime('%Y-%m-%d %H:%M:%S') + ' - '
+tsHead += 'sampleRate = ' + str(epochSec) + ' seconds'
+ts[['vmFinal','imputed']].to_csv(tsFile, float_format='%.1f',index=False,header=[tsHead,'imputed'])
+```
