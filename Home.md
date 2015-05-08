@@ -1,10 +1,6 @@
 We are developing a software tool to extract meaningful health information from large accelerometer datasets, answering key questions such as how much time is spent in sleep, sedentary behaviour, and physical activity.
 
 
-<h3>Background</h3>
-For further information on the importance of physical activity, why accelerometers may be helpful to measure it, and the challenges in doing so, [please click here](background)
-
-
 <h3>Usage</h3>
 To extract a summary of movement (average sample vector magnitude) and (non)wear time from raw Axivity .cwa accelerometer files:
 
