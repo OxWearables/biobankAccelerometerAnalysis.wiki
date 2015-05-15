@@ -6,9 +6,9 @@ To extract a summary of movement (average sample vector magnitude) and (non)wear
 
 ```
 python ActivitySummary.py [input_file.CWA] [options]
-python ActivitySummary.py p001.cwa
+python ActivitySummary.py sample.cwa
 ```
-[Click here for a sample .CWA file.](http://users.fmrib.ox.ac.uk/~adoherty/p001.cwa)<br>
+[Click here for a sample .CWA file.](http://users.fmrib.ox.ac.uk/~adoherty/sample.cwa)<br>
 For detailed information on processing options, [please click here](1. Usage)
 
 
