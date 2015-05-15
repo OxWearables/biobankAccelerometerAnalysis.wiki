@@ -8,7 +8,11 @@ To extract a summary of movement (average sample vector magnitude) and (non)wear
 python ActivitySummary.py [input_file.CWA] [options]
 python ActivitySummary.py sample.cwa
 ```
-[Click here for a sample .CWA file.](http://users.fmrib.ox.ac.uk/~adoherty/sample.cwa)<br>
+[Click here for a sample .CWA file.](http://users.fmrib.ox.ac.uk/~adoherty/sample.cwa). The output will look like:
+```
+timestamp [input_file.CWA], [summary physical activity score], [start time] - [end time], [wear time], [non wear time]
+2015-05-15 09:45:27 sample.cwa, 33.44 mg, 2014-05-07 13:29:50 - 2014-05-13 09:50:25, 8357 mins wear, 62     mins nonWear
+```
 For detailed information on processing options, [please click here](1. Usage)
 
 
